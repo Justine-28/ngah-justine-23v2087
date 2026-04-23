@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Collecte de données</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Collecte de données</h1>
+
+    <!-- Zone pour ajouter des variables -->
+    <div class="stat-card">
+      <h2>Définir les variables</h2>
+      <div id="variables">
+        <div class="variable-row">
+          <input type="text" placeholder="Nom de la variable (ex: age)" id="var1">
+          <select id="type1">
+            <option value="text">Texte</option>
+            <option value="number">Numérique</option>
+            <option value="categorie">Catégorie</option>
+          </select>
+        </div>
+      </div>
+      <br>
+      <button type="button" onclick="ajouterVariable()">+ Ajouter une variable</button>
+    </div>
+
+    <!-- Formulaire de saisie généré dynamiquement -->
+    <form action="/ajouter" method="POST" id="formulaire">
+      <div id="champs"></div>
+      <br>
+      <button type="button" onclick="genererFormulaire()">Générer le formulaire</button>
+      <button type="submit" id="btn-enregistrer" style="display:none;">Enregistrer</button>
+    </form>
+
+    <br>
+    <a href="/analyse">Voir l'analyse →</a>
+  </div>
+
+  <script>
+    let compteur = 1;
+
+    function ajouterVariable() {
+      compteur++;
+      const div = document.createElement('div');
+      div.className = 'variable-row';
+      div.innerHTML = `
+        <input type="text" placeholder="Nom de la variable" id="var${compteur}">
+        <select id="type${compteur}">
+          <option value="text">Texte</option>
+          <option value="number">Numérique</option>
+          <option value="categorie">Catégorie</option>
+        </select>
+        <button type="button" onclick="this.parentElement.remove()">✕</button>
+      `;
+      document.getElementById('variables').appendChild(div);
+    }
+
+    function genererFormulaire() {
+      const champs = document.getElementById('champs');
+      champs.innerHTML = '';
+      for (let i = 1; i <= compteur; i++) {
+        const varInput = document.getElementById('var' + i);
+        const typeInput = document.getElementById('type' + i);
+        if (!varInput || varInput.value.trim() === '') continue;
+        const nom = varInput.value.trim();
+        const type = typeInput.value;
+        let inputHtml = '';
+        if (type === 'number') {
+          inputHtml = `<input type="number" step="0.01" name="${nom}" required>`;
+        } else if (type === 'categorie') {
+          inputHtml = `<input type="text" name="${nom}" placeholder="Ex: A, B, C" required>`;
+        } else {
+          inputHtml = `<input type="text" name="${nom}" required>`;
+        }
+        champs.innerHTML += `
+          <div class="field">
+            <label>${nom}</label>
+            ${inputHtml}
+          </div>`;
+      }
+      document.getElementById('btn-enregistrer').style.display = 'inline-block';
+    }
+  </script>
+</body>
+</html>>

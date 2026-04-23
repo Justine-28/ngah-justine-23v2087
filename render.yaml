@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: ngah-justine-23v2087
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
